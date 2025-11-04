@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Postal Navideña de Reflexiones</title>
+    <!-- Carga de Tailwind CSS para el styling --><script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the festive look */
+        @import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@400;700&family=Open+Sans:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Open Sans', sans-serif;
+            background-color: #e53935; /* Rojo vibrante como en la imagen */
+            overflow: hidden; /* No scroll, para mantener el diseño fijo */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor principal de la aplicación, simulando la postal */
+        .christmas-card {
+            background-color: transparent; /* El fondo rojo viene del body */
+            width: 100%;
+            max-width: 400px; /* Ancho más ajustado como la imagen */
+            height: 100%;
+            max-height: 650px; /* Altura más ajustada */
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between; /* Espacio entre elementos */
+            padding: 20px;
+            box-sizing: border-box;
+            overflow: hidden;
+        }
+
+        /* Elementos decorativos superiores */
+        .top-decorations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px; /* Ajusta la altura según necesites */
+            background-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20" preserveAspectRatio="none"><path fill="%232e8b57" d="M0 0 C25 20 75 20 100 0 L100 10 L0 10 Z"/><path fill="%23c62828" d="M0 5 C25 25 75 25 100 5 L100 15 L0 15 Z"/></svg>'); /* Ejemplo simple de SVG como fondo */
+            background-size: cover;
+            background-repeat: no-repeat;
+            z-index: 10;
+        }
+        
+        /* Contenedor de las hojas de arriba */
+        .leaf-decorations {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 120px; /* Suficiente altura para las hojas */
+            z-index: 10;
+            pointer-events: none; /* Para que no interfiera con los clics */
+            transform: translateY(-10px); /* Ajuste visual */
+        }
+
+        .leaf-decorations svg {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+        }
+
+        .title-section {
+            z-index: 20; /* Asegura que el título esté sobre las decoraciones */
+            margin-top: 50px; /* Espacio para las hojas */
+            text-align: center;
+        }
+
+        .festive-title {
+            font-family: 'Great Vibes', cursive;
+            color: white; /* Texto blanco para el título */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.4);
+            font-size: 3.5rem; /* Tamaño grande */
+            line-height: 1;
+        }
+
+        .subtitle {
+            font-family: 'Playfair Display', serif;
+            color: #ffccbc; /* Color crema suave */
+            font-size: 1.25rem;
+            margin-top: 5px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Área del mensaje blanco */
+        .message-box {
+            background-color: white;
+            border-radius: 15px; /* Bordes redondeados */
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3); /* Sombra suave */
+            padding: 25px;
+            width: 90%; /* Más estrecho para parecerse a la imagen */
+            max-width: 350px;
+            min-height: 200px; /* Altura fija para el área de texto */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+            z-index: 20;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        /* Líneas punteadas dentro de la caja de mensaje */
+        .message-box::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            right: 20px;
+            height: calc(100% - 40px); /* Ajustar la altura de las líneas */
+            background-image: linear-gradient(to bottom, #ccc 1px, transparent 1px);
+            background-size: 100% 30px; /* Espaciado de las líneas */
+            pointer-events: none;
+            opacity: 0.6;
+        }
+        
+        #message-display {
+            font-family: 'Open Sans', sans-serif; /* Fuente legible */
+            font-size: 1.15rem;
+            color: #333;
+            line-height: 1.6;
+            opacity: 0;
+            transition: opacity 0.8s ease-in-out; 
+            z-index: 21; /* Asegura que el texto esté sobre las líneas */
+            position: relative; /* Necesario para z-index */
+        }
+
+        .message-visible {
+            opacity: 1 !important;
+        }
+
+        /* Árbol de Navidad ilustrado */
+        
+
+        /* Botón de Generar Mensaje */
+        .generate-button {
+            background-color: #FFD700; /* Dorado */
+            color: #b71c1c; /* Rojo oscuro */
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+            padding: 12px 30px;
+            border-radius: 50px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 25; /* Asegura que esté sobre el árbol y el texto */
+            margin-top: 20px; /* Espacio sobre el árbol */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .generate-button:hover {
+            background-color: #ffeb3b;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .generate-button svg {
+            color: #b71c1c;
+        }
+
+        /* Pie de página */
+        .app-footer {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.75rem;
+            margin-top: auto; /* Empuja el footer hacia abajo */
+            z-index: 20;
+            padding-bottom: 10px;
+        }
+    </style>
+</head>
+<body class="bg-red-600 flex items-center justify-center min-h-screen">
+
+    <div class="christmas-card relative">
+        <!-- Decoraciones de hojas superiores --><div class="leaf-decorations">
+            <!-- SVG de hojas y bayas superior izquierda --><svg style="position: absolute; top: 0; left: 0; width: 150px; height: 100px; transform: rotate(-10deg);" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 0C50 0 10 30 0 60C10 70 30 70 40 60C50 50 50 30 50 20C50 30 70 50 80 60C90 70 110 70 100 60C90 30 50 0 50 0Z" fill="#2E7D32"/>
+                <circle cx="20" cy="80" r="8" fill="#B71C1C"/>
+                <circle cx="45" cy="70" r="8" fill="#B71C1C"/>
+            </svg>
+            <!-- SVG de hojas y bayas superior derecha --><svg style="position: absolute; top: 0; right: 0; width: 150px; height: 100px; transform: rotate(10deg) scaleX(-1);" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M50 0C50 0 10 30 0 60C10 70 30 70 40 60C50 50 50 30 50 20C50 30 70 50 80 60C90 70 110 70 100 60C90 30 50 0 50 0Z" fill="#2E7D32"/>
+                <circle cx="20" cy="80" r="8" fill="#B71C1C"/>
+                <circle cx="45" cy="70" r="8" fill="#B71C1C"/>
+            </svg>
+        </div>
+
+        <!-- Sección del título "Merry Christmas" --><header class="title-section mb-6">
+            <h1 class="festive-title">Merry Christmas:</h1>
+            <p class="subtitle">Un mensaje especial para ti...</p>
+        </header>
+
+        <!-- Caja de mensaje con líneas punteadas --><section class="message-box relative">
+            <p id="message-display" class="text-center">
+                ¡Bienvenido/a! Presiona el botón para recibir tu reflexión navideña.
+            </p>
+            <span style="position: absolute; bottom: 20px; right: 25px; font-family: 'Great Vibes', cursive; font-size: 1.2rem; color: #777;">Signature</span>
+        </section>
+
+        <!-- Botón de Generar Mensaje --><button id="generate-btn" class="generate-button">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" stroke="none" class="w-6 h-6">
+                <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"></path>
+            </svg>
+            <span>Obtener Mensaje</span>
+        </button>
+
+        <!-- Árbol de Navidad ilustrado --><div class="christmas-tree">
+            <div class="tree-lights">
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+                <div class="light-bulb"></div>
+            </div>
+        </div>
+
+        <!-- Pie de página con breve explicación --><footer class="app-footer text-center">
+            <p>* Mensajes únicos. La lista se reinicia al agotarse.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        // Definición de mensajes navideños (sustancial colección)
+        const christmasMessages = [
+            // Sección: Amor y Bondad
+            "La Navidad es el recordatorio anual de que la esperanza reside en los actos más pequeños de bondad y amor desinteresado. Es la época perfecta para dar sin esperar nada a cambio.",
+            "Más allá de los regalos, la verdadera magia de la Navidad reside en el tiempo compartido y la renovación de los lazos familiares y de amistad. El amor es el regalo más grande.",
+            "El espíritu navideño nos invita a detenernos, reflexionar sobre el año y perdonar, liberando nuestro corazón de cargas innecesarias. La paz comienza en el interior.",
+            "En esta temporada, la importancia no radica en lo que está debajo del árbol, sino en quién está alrededor de él. El calor humano es la luz de la Navidad.",
+            "La Navidad es un contrato de amor renovable: nos recuerda que debemos ser mejores personas, más pacientes y más comprensivos, no solo hoy, sino todo el año.",
+            "El eco de la Navidad es el eco de la caridad y la compasión. Abrir el corazón a los menos afortunados es la única forma de celebrarla auténticamente.",
+            "Que tu casa se llene de la armonía que produce la aceptación y el cariño incondicional. La unión familiar es el pesebre donde reside la alegría.",
+            "El mensaje central de la Navidad es la humanidad. Es la celebración de que somos capaces de amar profundamente y de que el amor transforma el mundo.",
+            "La bondad es el idioma que el sordo puede oír y el ciego puede ver. La Navidad nos urge a hablar este idioma con fluidez.",
+            "No hay mayor decoración navideña que la sonrisa de quienes amas. Esas son las luces que verdaderamente iluminan la vida.",
+
+            // Sección: Esperanza y Reflexión
+            "La Navidad marca un punto de inflexión. Es un faro de esperanza que nos dice que, sin importar las dificultades, siempre hay una oportunidad para un nuevo comienzo.",
+            "Reflexionar en esta época significa evaluar si nuestros valores cotidianos están alineados con la paz que anhelamos. La introspección es un regalo vital.",
+            "La quietud de la Nochebuena es una invitación a escuchar esa voz interior que a menudo ignoramos, la que nos guía hacia la serenidad y el propósito.",
+            "La estrella de Belén simboliza la fe y la dirección. En la vida, nuestra propia estrella es la determinación de seguir el camino de la rectitud y la verdad.",
+            "La Navidad es un acto de fe en el futuro. Nos recuerda que incluso en el invierno más frío, la promesa de la primavera (la renovación) está cerca.",
+            "No dejes que el consumismo opaque la contemplación. Tómate un momento para agradecer las bendiciones simples: la salud, el techo, la compañía.",
+            "El verdadero regalo es la presencia, no la perfección. La Navidad es imperfectamente bella porque está llena de personas reales y sus historias.",
+            "La paz en la Tierra no es un deseo utópico; es el resultado de millones de actos individuales de benevolencia y respeto mutuo.",
+            "Esta época nos enseña que la mayor riqueza no se cuenta con dinero, sino con momentos de gratitud y las memorias que construimos juntos.",
+            "Que la luz de la Navidad disipe cualquier sombra de duda o miedo. Confía en el poder del espíritu humano para superar y prosperar.",
+
+            // Sección: Valores y Tradición
+            "El valor de la tradición navideña es mantener viva la memoria de lo que realmente importa: la conexión humana y la espiritualidad.",
+            "La generosidad es la moneda de la Navidad. No se trata de cuánto se da, sino del amor que se pone en cada ofrenda.",
+            "El respeto por el prójimo se intensifica en Navidad. Es el momento de tender puentes y de reconocer nuestra hermandad global.",
+            "La mesa navideña es un altar de unidad, donde se sientan las diferencias y se celebran los lazos que nos unen a pesar de todo.",
+            "La Navidad no es un día, sino un estado del corazón que deberíamos esforzarnos por mantener durante los 365 días del año.",
+            "El verdadero milagro navideño ocurre cuando decidimos vivir en paz, dejando de lado el rencor y eligiendo la alegría.",
+            "En la sencillez de los símbolos navideños se esconde una profunda verdad: las cosas más valiosas de la vida son las más simples e intangibles.",
+            "Que la inocencia de los niños te recuerde la pureza del espíritu navideño. Aprender de su asombro es un regalo invaluable.",
+            "La Navidad es la celebración de la vida y el nacimiento de la esperanza en la oscuridad. Es un recordatorio de que la luz siempre regresa.",
+            "El legado navideño es la transmisión de valores: fe, esperanza, amor y alegría. Asegúrate de compartir estos regalos con las nuevas generaciones.",
+
+            // Más mensajes para alcanzar la complejidad requerida
+            "La alegría navideña es contagiosa; es nuestro deber esparcirla sin límites, iluminando cada rincón de nuestra comunidad.",
+            "Recordemos a los solitarios. Una llamada, un mensaje, o una visita son los regalos más valiosos que podemos ofrecer en estas fechas.",
+            "La humildad es la clave para entender la Navidad. El significado se encuentra en el acto de servicio y en la modestia.",
+            "No esperes a la Nochebuena para ser amable. La bondad es un hábito que transforma cualquier día en un día festivo.",
+            "Que cada villancico sea un recordatorio de la música de la vida: la gratitud y la celebración de estar vivos.",
+            "La Navidad es una invitación a la pausa, a respirar profundamente y a reencontrarnos con nuestra esencia más tranquila.",
+            "Siembra la paz en tu corazón y cosecharás alegría en tu entorno. La Navidad es el momento de plantar esas semillas.",
+            "No permitas que el estrés te robe la serenidad de la época. Prioriza la conexión sobre la perfección de los planes.",
+            "La magia no está en el trineo volador, sino en la capacidad que tenemos de crear recuerdos inolvidables con quienes amamos.",
+            "Que el calor de tu hogar no sea solo físico, sino emocional, un refugio de cariño y aceptación para todos.",
+            "Abrir un regalo es emocionante, pero más emocionante es abrir tu mente y corazón a nuevas perspectivas de amor y perdón.",
+            "La Navidad nos enseña que el cambio es posible. Un pequeño gesto puede iniciar una ola de transformaciones positivas.",
+            "Haz de tu vida un regalo constante, y cada día será tan significativo como la Navidad.",
+            "El verdadero banquete navideño es la satisfacción de haber vivido un año con integridad y propósito."
+        ,
+// --- EXPANSIÓN MASIVA INICIADA (Bloque 1/7: La Esencia de la Luz y la Fe) ---
+"El faro de la fe se enciende más fuerte en la noche de Navidad, guiándonos hacia puerto seguro.",
+"La luz de un solo acto de bondad puede iluminar el camino de muchos.",
+"Que la esperanza sea tu farol, y la alegría tu equipaje en el viaje del próximo año.",
+"El optimismo es la verdadera decoración navideña; adorna el alma.",
+"Busca la paz en la quietud de la mañana navideña; es un regalo que no se compra.",
+"La fe no hace que las cosas sean fáciles, sino posibles. Cree en tu potencial.",
+"Que la humildad del pesebre te enseñe el valor de la sencillez en la grandeza.",
+"El milagro de la Navidad se repite cada vez que un corazón elige el amor sobre el miedo.",
+"La luz más importante es la que llevas dentro. Permite que irradie sin reservas.",
+"La estrella de Belén sigue siendo un recordatorio de que la guía siempre está disponible si miramos hacia arriba.",
+"En el centro de la Navidad está la promesa de un nuevo amanecer, incluso después del año más largo.",
+"La verdadera riqueza no es material, sino la paz que se encuentra en un espíritu agradecido.",
+"Que la fe te dé alas para volar sobre las dudas y los miedos del pasado.",
+"La esperanza es el motor que nos impulsa a escribir el mejor capítulo de nuestras vidas.",
+"El espíritu navideño es la convicción de que lo mejor está por venir.",
+"Siente la conexión. La Navidad nos une en una red invisible de amor y buenos deseos.",
+"No apagues tu luz por el miedo a brillar demasiado. El mundo necesita tu esplendor.",
+"La perseverancia es un regalo. Agradece la fuerza que te permitió llegar hasta aquí.",
+"Que el nuevo año sea un lienzo donde solo pintes colores de alegría y éxito.",
+"La fe es la certeza de lo que se espera, la convicción de lo que no se ve. Vívela.",
+"El calor del hogar es un refugio contra las tormentas. Valora tu espacio de paz.",
+"La quietud es el idioma de la sabiduría. Escucha lo que la Navidad te susurra.",
+"Abre tus brazos al misterio. La vida es más hermosa cuando dejamos espacio para lo inesperado.",
+"Que tu corazón sea fuerte y tu espíritu inquebrantable ante cualquier desafío.",
+"La Navidad es el recordatorio de que la humanidad es capaz de milagros si actúa unida.",
+"La verdadera magia es la capacidad de transformar la rutina en celebración.",
+"El mejor regalo que puedes recibir es el perdón que te das a ti mismo.",
+"Que la llama de la esperanza nunca se extinga en tu alma, sin importar el viento.",
+"La gratitud es la memoria del corazón; cultívala intensamente en estas fechas.",
+"La fe es la clave que abre la puerta a todas las posibilidades.",
+"El invierno es tiempo de introspección, la Navidad es el momento de la revelación personal.",
+"Sé un faro de positividad. Tu energía es un regalo para el mundo.",
+"La vida es un eco de tus pensamientos. Piensa en grande y con amor.",
+"Que la sencillez de los símbolos navideños te devuelva a la esencia de lo que eres.",
+"El renacimiento de la luz es la promesa de que, después de cada noche, hay un día.",
+"La Navidad nos enseña que las cosas más valiosas son invisibles a los ojos.",
+"La esperanza no es soñar, es trabajar por el sueño. ¡Manos a la obra!",
+"Deja ir las expectativas. Disfruta la Navidad tal como es: imperfecta y maravillosa.",
+"El camino hacia la felicidad se ilumina con la lámpara de la compasión.",
+"Que el espíritu de la Navidad perdure en tus acciones cotidianas.",
+"La fortaleza se encuentra en la calma. No busques la paz afuera, búscala dentro.",
+"El mayor acto de amor propio es escuchar tu voz interior y honrarla.",
+"El secreto de la resiliencia es transformar las caídas en impulso hacia adelante.",
+"La Navidad es la época de plantar las semillas de tus deseos para el próximo ciclo.",
+"Que tu corazón sea un manantial de bondad inagotable para todos los que te rodean.",
+
+// --- EXPANSIÓN MASIVA (Bloque 2/7: La Celebración de los Vínculos) ---
+"Honra la historia de tu familia; cada generación es un adorno precioso en el árbol de tu vida.",
+"La risa compartida es el mejor villancico. Crea una sinfonía de alegría con los tuyos.",
+"El mejor regalo bajo el árbol es la oportunidad de crear un nuevo recuerdo imborrable.",
+"Que la mesa sea un lugar sagrado donde se celebren las diferencias y se abracen los lazos.",
+"Recuerda que la Navidad se trata de *estar presente*, no solo de *hacer regalos*.",
+"Las tradiciones son el hilo dorado que cose las diferentes épocas de tu vida.",
+"Reúnete con aquellos que te dan paz. Tu tiempo es tu recurso más valioso.",
+"Un abrazo sincero es la mejor forma de envolver el amor en esta Navidad.",
+"Deseo que redescubras la inocencia a través de los ojos de los niños que te rodean.",
+"La amistad verdadera es un regalo perenne. Cultiva esos lazos con cuidado y gratitud.",
+"La Navidad es la excusa perfecta para decir 'te quiero' sin reservas ni miedos.",
+"Que el calor humano de tu hogar sea más fuerte que cualquier frío invernal.",
+"La magia de las fiestas está en el reencuentro, en el perdón y en la celebración de la unidad.",
+"Valora a quienes te acompañaron en los días difíciles. Ellos son tu familia elegida.",
+"Que tu corazón esté tan lleno como tu plato en la cena de Nochebuena.",
+"El hogar es donde el árbol de Navidad se siente más brillante y las risas, más fuertes.",
+"La familia es el regalo más grande y el desafío más dulce. Ámalos incondicionalmente.",
+"Extiende tu círculo. Invita a alguien que esté solo a compartir tu luz.",
+"La memoria es un tesoro. Revive tus Navidades favoritas y haz espacio para nuevas.",
+"Que la alegría de compartir se multiplique en tu vida de forma exponencial.",
+"El verdadero banquete es la conversación profunda, no solo la comida abundante.",
+"Haz que alguien se sienta visto y escuchado hoy. Ese es el verdadero espíritu de dar.",
+"La conexión humana es la moneda de cambio de la felicidad. Gasta libremente.",
+"Que tus lazos se fortalezcan con cada año que pasa, como un buen vino.",
+"La Navidad es un recordatorio de que estamos diseñados para vivir en comunidad y apoyo mutuo.",
+
+// --- EXPANSIÓN MASIVA (Bloque 3/7: El Arte de la Generosidad y la Caridad) ---
+"La mano que da nunca está vacía. Elige ser un canal de bendiciones.",
+"La generosidad no es dar lo que te sobra, sino compartir lo que tienes con el corazón.",
+"Que tus acciones sean más ruidosas que tus palabras en esta temporada de dar.",
+"El espíritu de San Nicolás vive en cada persona que elige el servicio desinteresado.",
+"Busca la oportunidad de ser un ángel anónimo para alguien que lo necesite.",
+"No hay mejor forma de celebrar la abundancia que compartiéndola con quienes tienen menos.",
+"La caridad comienza en casa, pero no debe terminar allí. Expande tu radio de bondad.",
+"Que tu lista de regalos incluya tiempo, paciencia y actos de servicio.",
+"El corazón se expande con cada acto de dar. Haz crecer tu corazón esta Navidad.",
+"La Navidad es un llamado a la justicia social disfrazado de fiesta. Responde con acción.",
+"El verdadero adorno navideño es un acto de bondad sin esperar reconocimiento.",
+"Siembra actos de generosidad; cosecharás alegría y un sentido de propósito.",
+"La empatía es el motor de la caridad. Ponte en el lugar del otro y actúa.",
+"Dar no es una obligación, es un privilegio. Disfruta de la dicha de ser útil.",
+"El servicio es la expresión más elevada del espíritu navideño. Practícalo diariamente.",
+"La generosidad no es solo dinero; es escuchar, es consolar, es validar la pena ajena.",
+"Que tu legado sea la forma en que hiciste sentir a los demás, especialmente a los vulnerables.",
+"El mundo necesita más dadores de esperanza. Conviértete en uno de ellos.",
+"No hay don más valioso que la paciencia que ofreces a tu prójimo.",
+"La Navidad nos recuerda que todos somos responsables del bienestar de nuestra comunidad.",
+
+// --- EXPANSIÓN MASIVA (Bloque 4/7: Reflexión y Liberación Interior) ---
+"Suelta el resentimiento. Es como beber veneno esperando que el otro se enferme. Elige la libertad.",
+"El perdón es un regalo que te das a ti mismo. Desenvuélvelo en esta temporada.",
+"Evalúa tu año sin juicio, solo con compasión. Aprende y déjalo ir.",
+"La quietud es el espacio donde el alma se encuentra con la paz. Haz tiempo para el silencio.",
+"¿Qué te impide ser completamente feliz? La Navidad es la época de enfrentar esa verdad con amor.",
+"La autocompasión es esencial. No seas más duro contigo mismo de lo que serías con un amigo.",
+"El único control que tienes es sobre tu reacción ante los eventos. Elige la paz.",
+"Que el nuevo año comience con una mente clara y un corazón ligero, libre de culpas pasadas.",
+"La gratitud abre las puertas de la abundancia. Agradece incluso lo que fue difícil.",
+"La reflexión te permite cerrar ciclos y prepararte para las nuevas bendiciones.",
+"No hay magia más grande que la de transformar el dolor en sabiduría.",
+"Tu valor no se mide por tus logros, sino por tu capacidad de amar y ser amado.",
+"El verdadero regalo de la Navidad es la conciencia de tu propia divinidad interior.",
+"Respira profundamente. Estás exactamente donde debes estar en este momento.",
+"La aceptación es la clave para liberar la tensión y abrazar la serenidad.",
+"Define tu propósito y vive en alineación con él. Esa es la verdadera Navidad personal.",
+"Deja de compararte. Eres una obra maestra única en el vasto universo.",
+"La paz comienza con una decisión: la de no permitir que nada robe tu calma interior.",
+"Que el cierre del año te traiga la sabiduría para honrar tu camino recorrido.",
+"Sé amable con tu mente. Trátala con la misma delicadeza que a un jardín precioso.",
+
+// --- EXPANSIÓN MASIVA (Bloque 5/7: Humor y Ligereza (Gentil)) ---
+"La única cosa que debe ser 'perfecta' en Navidad es el pavo... o la excusa para la siesta.",
+"Recuerda que las calorías navideñas no cuentan hasta después del 1 de enero. ¡Disfruta!",
+"La Navidad es la única época del año en la que puedes perseguir una luz intermitente con total normalidad.",
+"Mi ejercicio navideño favorito es saltar a conclusiones. Y luego a la cama.",
+"Que tu suéter navideño sea tan feo que te haga el centro de la fiesta. ¡Con estilo!",
+"La mejor parte de envolver regalos es que nadie te juzga si usas un metro de cinta por caja.",
+"Recuerda que Papá Noel te está vigilando. Come más galletas, solo por si acaso.",
+"La magia de la Navidad es que por un mes, todos intentamos ser adultos responsables... casi.",
+"El único drama que queremos en Navidad es el de la abuela debatiendo si la lasaña lleva nuez moscada.",
+"Que tu mayor preocupación sea encontrar el control remoto después de la cena.",
+"La Navidad es la excusa perfecta para comer postre antes de la comida. Es festivo.",
+"Advertencia: El exceso de espíritu navideño puede provocar alegría incontrolable.",
+"Te deseo la paciencia de un elfo en la fila de la caja de regalos. ¡Y suerte!",
+"Si no te estresas un poco, no es Navidad. ¡Pero tómalo con humor!",
+"La clave de la felicidad es tener siempre un plan de escape a la cocina para más aperitivos.",
+"Que tu batería de celular dure más que la sobremesa familiar. Amén.",
+"Recuerda que las decoraciones son solo un recordatorio de que tu casa es genial con o sin ellas.",
+"La Nochebuena es oficialmente la noche de '¿Qué dijiste? No oigo con el papel de regalo'.",
+"Deseo que encuentres ese calcetín que nunca usas, pero que es perfecto para guardar dulces.",
+"El secreto de un buen brindis es que sea corto, sincero y termine antes de que alguien llore.",
+
+// --- EXPANSIÓN MASIVA (Bloque 6/7: Metas, Audacia y Año Nuevo) ---
+"No esperes el 1 de enero para empezar. El mejor momento para cambiar es ahora.",
+"Sé la persona que celebra los pequeños avances tanto como las grandes victorias.",
+"Que tu audacia sea más grande que tu miedo. El 2026 espera tus pasos valientes.",
+"Define tu 'suficiente'. La felicidad está en la satisfacción, no en la constante búsqueda de 'más'.",
+"El único fracaso real es no intentarlo. Lanza tus sueños al viento del Año Nuevo.",
+"Que tu brújula interna siempre apunte hacia el crecimiento, la verdad y el amor.",
+"La perseverancia es la magia real que transforma los sueños en realidad. No te detengas.",
+"Aprovecha el descanso de Navidad para planificar tu próxima aventura, grande o pequeña.",
+"No cambies por la moda, cambia por la evolución. Sé auténtico en tus resoluciones.",
+"Que el nuevo ciclo te encuentre más enfocado en tu bienestar que en el de los demás.",
+"Invierte en ti: tu salud, tu mente, tu desarrollo personal. Es la mejor inversión navideña.",
+"El 2026 es un libro en blanco. Que la trama de tu historia sea emocionante y significativa.",
+"La clave del éxito es la consistencia. Pequeños pasos diarios llevan a grandes logros.",
+"No tengas miedo de cortar lo que te pesa. Las ramas muertas impiden el crecimiento.",
+"Que tu mente esté tan ordenada como tu escritorio el 31 de diciembre. ¡Claridad!",
+"El secreto de la energía está en encontrar tu pasión. Que el nuevo año te la revele.",
+"Sé la persona que persigue la excelencia, no la perfección. La perfección es una trampa.",
+"La mejor versión de ti mismo espera justo después de tu zona de confort. Saluda.",
+"Que la disciplina sea tu amiga y tu motor en la consecución de tus objetivos.",
+"El tiempo es tu regalo más preciado. ¿En qué sueños lo invertirás en el próximo año?",
+
+// --- EXPANSIÓN MASIVA (Bloque 7/7: Poesía y Símbolos) ---
+"Las luces del árbol son espejos: reflejan la luz que llevas en tu alma.",
+"La escarcha de la mañana susurra promesas de pureza y nuevos comienzos.",
+"El aroma a pino es el perfume de la memoria; inhala el pasado, exhala la paz.",
+"Que el tañido de las campanas disuelva el ruido y te traiga claridad.",
+"El muérdago es un recordatorio de que siempre hay una oportunidad para un beso sincero.",
+"La Nochebuena: un suspiro de pausa entre el año que fue y el que está por ser.",
+"El frío es solo una invitación a acercarse más y compartir el calor mutuo.",
+"Las estrellas son testigos silenciosos de la promesa eterna de la vida.",
+"Que el rojo sea tu pasión por vivir y el verde tu esperanza por el futuro.",
+"El calendario es solo un número; el verdadero cambio ocurre en la voluntad del corazón.",
+"La chimenea crepita con las historias de un año. Escucha su sabiduría.",
+"Que el chocolate caliente endulce los recuerdos y caliente las intenciones.",
+"El envoltorio es temporal, el sentimiento es eterno. Regala emociones duraderas.",
+"Las velas son pequeñas luces de fe, cada una encendida por una oración o un deseo.",
+"La mejor melodía de la Navidad es la de un corazón agradecido resonando en tu pecho.",
+"Que el nuevo año te traiga la lluvia de bendiciones que tu esfuerzo merece.",
+"El camino hacia la felicidad es pavimentado por pequeños actos de gratitud diaria.",
+"La sencillez de la decoración rústica es un homenaje a la belleza sin adornos.",
+"Que tu risa sea tan contagiosa que ilumine el rostro de los desconocidos.",
+"La Navidad es el punto de inflexión donde la nostalgia del pasado se encuentra con la emoción del futuro.",
+"El verdadero espíritu vive en la capacidad de ver la maravilla en lo ordinario.",
+"El invierno es la incubadora de sueños. Permite que tus metas maduren en la quietud.",
+"Que la paz te encuentre donde estés y te acompañe en cada paso del camino.",
+"La vida es una colección de momentos. Atesora los de esta mágica temporada.",
+"El regalo más preciado es la presencia consciente en cada momento que se te da."
+// --- FIN DE LA EXPANSIÓN MASIVA ---
+];
+        
+        // Copia de los mensajes para la lógica de irrepetibilidad
+        let availableMessages = [...christmasMessages];
+        // La primera carga será un mensaje general, no una frase del array
+        const initialMessageText = "¡Bienvenido/a! Presiona el botón para recibir tu reflexión navideña.";
+
+
+        const messageDisplay = document.getElementById('message-display');
+        const generateButton = document.getElementById('generate-btn');
+
+        // Función para reiniciar los mensajes
+        function resetMessages() {
+            availableMessages = [...christmasMessages];
+            messageDisplay.textContent = "¡Has recibido todos los mensajes! La lista se ha reiniciado. ¡Obtén un nuevo mensaje!";
+            messageDisplay.classList.add('text-red-700', 'font-bold'); 
+            document.querySelector('#generate-btn span').textContent = 'Obtener Mensaje'; 
+        }
+
+        // Función para seleccionar y mostrar un mensaje aleatorio
+        function displayRandomMessage() {
+            // Si es la primera vez y se muestra el mensaje inicial, lo eliminamos.
+            if (messageDisplay.textContent === initialMessageText || messageDisplay.classList.contains('text-red-700')) {
+                messageDisplay.classList.remove('text-red-700', 'font-bold');
+            }
+
+            // Verifica si quedan mensajes
+            if (availableMessages.length === 0) {
+                resetMessages();
+                return; 
+            }
+            
+            generateButton.disabled = true;
+            messageDisplay.classList.remove('message-visible');
+            
+            setTimeout(() => {
+                const randomIndex = Math.floor(Math.random() * availableMessages.length);
+                const newMessage = availableMessages.splice(randomIndex, 1)[0];
+                
+                messageDisplay.textContent = newMessage;
+                messageDisplay.classList.add('message-visible');
+                
+                setTimeout(() => {
+                    generateButton.disabled = false;
+                    if (availableMessages.length === 0) {
+                         document.querySelector('#generate-btn span').textContent = 'Reiniciar Mensajes';
+                    } else {
+                         document.querySelector('#generate-btn span').textContent = 'Obtener Mensaje';
+                    }
+                }, 800); 
+                
+            }, 400); 
+        }
+        
+        // --- Inicialización y Event Listeners ---
+        
+        window.onload = function() {
+            // Establecer el mensaje inicial explícitamente y mostrarlo.
+            messageDisplay.textContent = initialMessageText;
+            messageDisplay.classList.add('message-visible'); 
+        }
+
+        generateButton.addEventListener('click', displayRandomMessage);
+
+    </script>
+</body>
+</html>
